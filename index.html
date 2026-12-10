@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C# JSON Practice Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1326;--panel:#151d36;--line:#2a355a;--text:#e5e9f7;--mute:#9aa6c8;--blue:#6ea8fe;--violet:#a993ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 "Segoe UI",system-ui,sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+nav b{margin-right:auto;font-family:Consolas,monospace;color:var(--violet)}a{color:var(--blue);text-decoration:none}nav a{padding:0 10px;border-radius:6px}nav a.on{background:var(--panel);color:var(--text)}
+main{max-width:960px;margin:auto;padding:20px}h1{line-height:1.25}h2{font-size:18px;margin-top:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;color:var(--text)}a.card:hover{border-color:var(--violet)}
+small{color:var(--mute)}progress{width:100%;height:8px;accent-color:var(--violet)}
+button,input,select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 12px;max-width:100%}
+button{cursor:pointer;margin:0 6px 6px 0}button:hover{border-color:var(--blue)}.main{background:#3b4fc4}
+:focus-visible{outline:2px solid var(--blue)}
+pre{background:#090e1d;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font:13px/1.5 Consolas,monospace}
+.k{color:var(--blue)}.s{color:#9fdcb0}.n{color:#f0b87a}.b{color:var(--violet)}details{margin:8px 0}summary{cursor:pointer}
+</style></head><body>
+<nav><b>{ } C# JSON Practice Lab</b><a href="#dashboard">Dashboard</a><a href="#exercises">Exercises</a><a href="#path">Learning Path</a><a href="#reference">Reference</a></nav>
+<main id="app"></main>
+<script>
+const J=o=>JSON.stringify(o,null,2);
+const prog=(extra="")=>`using System.Text.Json;
+
+// TODO: follow the steps in README.md
+${extra}Console.WriteLine("Add your code here.");
+`;
+const stub=(...n)=>Object.fromEntries(n.map(c=>[`Models/${c}.cs`,`public class ${c}
+{
+    // TODO: add properties
+}
+`]));
+const student={id:101,name:"Mia Keller",isEnrolled:true,gpa:3.7,graduationDate:null,address:{city:"Berlin",zip:"10115"},courses:[{code:"CS101",grade:92},{code:"MA110",grade:null}],skills:["C#","Git"]};
+const product={name:"Trail Backpack",price:79.95,isAvailable:true,category:"Outdoor",tags:["hiking","waterproof"],manufacturer:{name:"Nordpeak",country:"Norway"}};
+const order={orderId:"A-1042",orderDate:"2026-03-14T10:30:00Z",customer:{name:"Leo Braun",email:"leo@example.com"},shippingAddress:{street:"Lindenweg 4",city:"Hamburg",postalCode:"20095"},status:"Shipped"};
+const library={name:"City Library",books:[{title:"The Quiet Orbit",author:"R. Imani",publicationYear:2018,genres:["Sci-Fi"],isAvailable:true},{title:"Salt and Stone",author:"P. Novak",publicationYear:1997,genres:["History","Drama"],isAvailable:false}]};
+const employees=[{id:1,name:"Ana Ruiz",department:"IT",salary:62000,isRemote:true,managerId:null},{id:2,name:"Tom Berg",department:"Sales",salary:54000,isRemote:false,managerId:1}];
+const K={name:"Keyboard",price:49.9},M={name:"Monitor",price:189},O={name:"Mouse",price:19.5};
+const orders=[[1,"Ida",[[K,1],[O,2]]],[2,"Omar",[[M,2]]],[3,"Yuki",[[O,1],[K,2]]]].map(([id,n,i])=>({id,customer:{name:n},items:i.map(([product,quantity])=>({product,quantity}))}));
+const save={player:{name:"Ember",level:7,health:84.5},inventory:[{name:"Potion",quantity:3},{name:"Map",quantity:1}],progress:{chapter:2,completedQuests:["Bridge"],lastBoss:null}};
+const tasks={user:{id:1,name:"Sam"},categories:[{id:1,name:"School"},{id:2,name:"Home"}],tasks:[{id:1,title:"Read chapter 4",categoryId:1,isCompleted:false,dueDate:"2026-12-18"},{id:2,title:"Water plants",categoryId:2,isCompleted:true,dueDate:null}]};
+const studentCs=`public class Student
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public double? Grade { get; set; }
+}
+`;
+const mods=["Understanding JSON","JSON to C# Classes","Serialization and Deserialization","Real-world JSON Practice"];
+// title | minutes | objectives | task | requirements | steps | expected | hints
+const E=[
+["Analyze a JSON Document",20,"Recognise every JSON data type; read a hierarchy","Study student.json and describe its structure in analysis.md.","Count objects (include the root) and arrays; list nested properties; group properties by string, number, boolean and null","Preview the file;Mark each value with its type;Count containers;Draw the hierarchy as an indented tree","A type table, two counts and a tree.","Braces start an object, brackets an array.;null is its own type.",{"Data/student.json":J(student),"analysis.md":"# Analysis\n\n## Types\n\n## Counts\n\n## Hierarchy\n"},{"reference-analysis.md":"Objects: 4 (root, address, 2 courses). Arrays: 2 (courses, skills).\nStrings: name, city, zip, code, skills items. Numbers: id, gpa, grade. Boolean: isEnrolled. Null: graduationDate, second grade.\n"}],
+["JSON Structure Practice",20,"Edit JSON safely; work with arrays","Explain product.json, then change it by hand.","Add stock (number) and manufacturer.website (string); add one tag and remove one; keep it valid","Note each property's type;Add the properties;Edit the tags array;Format the document in your IDE to check it","A valid, modified product.json and a short explanation.","Separate members with commas, with none after the last.",{"Data/product.json":J(product)},{"reference-product.json":J({...product,tags:["waterproof","travel"],manufacturer:{...product.manufacturer,website:"https://example.com"},stock:12})}],
+["Find and Fix JSON Errors",20,"Diagnose syntax errors","Repair broken-data.json so it parses. Keep the intended data.","Fix missing commas, wrong quotes, missing brackets, invalid values and trailing commas","Open the file in your IDE;Fix the first reported error;Repeat until none remain","The file parses with no errors.","JSON allows only double quotes.;True and yes are not JSON literals.",{"Data/broken-data.json":`{
+  "course": 'JSON Basics',
+  "active": True,
+  "lessons": 12
+  "topics": ["objects", "arrays",],
+  "teacher": { "name": "Kim", "rating": 04 }
+`},{"reference-fixed.json":J({course:"JSON Basics",active:true,lessons:12,topics:["objects","arrays"],teacher:{name:"Kim",rating:4}})}],
+["Create Your First C# Model",25,"Map JSON types to C# types; use PascalCase","Write a Student class that matches student.json.","PascalCase names; nullable types where JSON has null; model address and courses as classes","List properties and types;Create Student, Address and Course;Deserialize and print the name","The program prints Mia Keller with no data lost.","Use PropertyNameCaseInsensitive = true.;int? holds a missing grade.",{"Data/student.json":J(student),...stub("Student"),"Program.cs":prog()},{"Reference.cs":`public record Address(string City, string Zip);
+public record Course(string Code, int? Grade);
+public record Student(int Id, string Name, bool IsEnrolled, double Gpa, DateTime? GraduationDate, Address Address, List<Course> Courses, List<string> Skills);
+`}],
+["Nested Objects",30,"Compose classes to mirror nested JSON","Model order.json with Order, Customer and Address.","One class per object; choose a suitable type for orderDate","Draw the object tree;Write the three classes;Deserialize;Print customer name and city","Leo Braun, Hamburg","The property name must match shippingAddress; its type is Address.",{"Data/order.json":J(order),...stub("Order","Customer","Address"),"Program.cs":prog()},{"Reference.cs":`public record Customer(string Name, string Email);
+public record Address(string Street, string City, string PostalCode);
+public record Order(string OrderId, DateTimeOffset OrderDate, Customer Customer, Address ShippingAddress, string Status);
+`}],
+["Working with Arrays",35,"Map arrays to List<T>; loop over results","Load library.json and print all books.","Create Library and Book; use List<Book>","Model one book;Add List<Book> to Library;Deserialize;Loop and print","Two books with author, year, genres and availability.","string.Join prints a list of genres.",{"Data/library.json":J(library),...stub("Library","Book"),"Program.cs":prog()},{"expected-output.md":"The Quiet Orbit, R. Imani, 2018, Sci-Fi, available\nSalt and Stone, P. Novak, 1997, History/Drama, unavailable\n"}],
+["Deserialize JSON",35,"Read files; deserialize a top-level array","Load employees.json and display each employee.","Use File.ReadAllText and JsonSerializer.Deserialize<T>()","Create Employee;Read the file;Deserialize to List<Employee>;Print each, handling a null manager","Ana Ruiz (IT), no manager; Tom Berg (Sales), manager 1.","The root is an array.;Build the path from AppContext.BaseDirectory.",{"Data/employees.json":J(employees),...stub("Employee"),"Program.cs":prog()},{"Reference.cs":`public record Employee(int Id, string Name, string Department, decimal Salary, bool IsRemote, int? ManagerId);
+`}],
+["Serialize C# Objects",30,"Turn objects into JSON and save them","Create several students and save them to students-output.json.","Use JsonSerializer.Serialize(), WriteIndented = true and File.WriteAllText()","Create three students, one without a grade;Add them to a List;Serialize;Write the file","An indented JSON array with three students.","The output appears in the program's working directory.",{"Models/Student.cs":studentCs,"Program.cs":prog()},{"expected-shape.json":J([{Id:1,Name:"Ada",Grade:91.5},{Id:2,Name:"Ben",Grade:null},{Id:3,Name:"Cy",Grade:78}])}],
+["Serialization Options",30,"Predict how options change output","Serialize the sample with different JsonSerializerOptions and compare.","Try WriteIndented, PropertyNamingPolicy and DefaultIgnoreCondition","Predict each output;Run each option alone;Combine them;Record differences in comments","camelCase, indented output that omits null values.","JsonNamingPolicy.CamelCase;JsonIgnoreCondition.WhenWritingNull is in System.Text.Json.Serialization.",{"Data/sample.json":J({Id:1,Name:"Ada",Grade:null}),"Models/Student.cs":studentCs,"Program.cs":prog()},{"expected-output.json":J({id:1,name:"Ada"})}],
+["E-commerce Order System",60,"Aggregate nested collections; round-trip data","Process several orders and save a modified copy.","Create Order, Customer, Product and OrderItem; total each order; find the most expensive product; serialize changes","Model the data;Deserialize;Total price × quantity;Find the top product;Change a quantity and save","Totals 88.90, 378.00, 119.30. Most expensive: Monitor.","Use decimal for money.;SelectMany flattens all items.",{"Data/orders.json":J(orders),...stub("Order","Customer","Product","OrderItem"),"Program.cs":prog()},{"Reference.cs":`// total: order.Items.Sum(i => i.Product.Price * i.Quantity)
+// top: orders.SelectMany(o => o.Items).Select(i => i.Product).MaxBy(p => p.Price)
+`}],
+["Game Save System",60,"Persist and update application state","Load a game save, change it, and write it back.","Model player, inventory collection and progress; save the updated state","Complete the models and a root SaveGame class;Load;Level up and use a potion;Add a quest;Save and reload","Level 8, two potions, and the new quest survive a reload.","Wrap the three parts in one root class.",{"Data/game-save.json":J(save),...stub("Player","InventoryItem","GameProgress"),"Program.cs":prog()},{"expected-save.json":J({player:{...save.player,level:8},inventory:[{name:"Potion",quantity:2},save.inventory[1]],progress:{...save.progress,completedQuests:["Bridge","Cave"]}})}],
+["Final Project: Personal Task Manager",120,"Build a JSON-backed console application","Build a task manager that keeps all changes in tasks.json.","Read, deserialize and list tasks; filter by completion; add, update and delete; serialize all changes","Model the data and a TaskData root;Load and list;Add a menu and filters;Add create, update, delete;Save after every change;Test with a restart","Changes are still there after restarting.","New id: highest id + 1.;Save to the same path you load from.;The copy in the build output is the one that changes.",{"Data/tasks.json":J(tasks),...stub("TaskItem","Category","User"),"Program.cs":prog()},{"acceptance-checklist.md":"- [ ] Empty list does not crash\n- [ ] Unknown id shows a message\n- [ ] Ids stay unique\n- [ ] Changes persist after restart\n- [ ] Null due date displays correctly\n"}]
+].map((a,i)=>{const[title,min,obj,task,req,steps,exp,hints,files,ref]=a,m=Math.floor(i/3);return{n:i+1,m,level:["Beginner","Beginner","Intermediate","Advanced"][m],title,min,obj:obj.split(";"),task,req:req.split(";"),steps:steps.split(";"),exp,hints:hints.split(";"),files,ref}});
+
+let S={done:[],log:[]};try{S={...S,...JSON.parse(localStorage.getItem("jsonlab"))}}catch{}
+const keep=()=>{try{localStorage.setItem("jsonlab",J(S))}catch{}};
+const log=t=>{S.log=[`${new Date().toLocaleString()}: ${t}`,...S.log].slice(0,6);keep()};
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const hl=s=>esc(s).replace(/("(?:[^"\\\n]|\\.)*")(\s*:)?|\b(true|false|null)\b|-?\b\d+(\.\d+)?/g,(x,str,colon,lit)=>`<span class="${str?colon?"k":"s":lit?"b":"n"}">${x}</span>`);
+const list=a=>a.map(x=>`<li>${esc(x)}</li>`).join("");
+const slug=e=>`Exercise-${String(e.n).padStart(2,"0")}-${e.title.replace(/[^A-Za-z]+/g,"-")}`;
+const base=p=>p.split("/").pop();
+
+const crc=d=>{let c=-1;for(const b of d){c^=b;for(let k=0;k<8;k++)c=c>>>1^(0xedb88320&-(c&1))}return(c^-1)>>>0};
+const le=(...a)=>a.flatMap(([v,n])=>Array.from({length:n},(_,i)=>v>>>8*i&255));
+function zip(files){const enc=new TextEncoder,out=[],dir=[];let off=0,size=0;
+ for(const[p,t]of Object.entries(files)){const name=enc.encode(p),d=enc.encode(t);
+  const h=le([20,2],[0x800,2],[0,2],[0,2],[23946,2],[crc(d),4],[d.length,4],[d.length,4],[name.length,2],[0,2]);
+  const local=new Uint8Array([...le([0x04034b50,4]),...h]),cen=new Uint8Array([...le([0x02014b50,4],[20,2]),...h,...le([0,2],[0,2],[0,2],[0,4],[off,4])]);
+  out.push(local,name,d);dir.push(cen,name);off+=local.length+name.length+d.length;size+=cen.length+name.length}
+ const n=Object.keys(files).length;
+ return new Blob([...out,...dir,new Uint8Array(le([0x06054b50,4],[0,4],[n,2],[n,2],[size,4],[off,4],[0,2]))],{type:"application/zip"})}
+function save_(name,data){const a=document.createElement("a");a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function pack(e,isRef){const root=slug(e)+(isRef?"-REFERENCE":""),f=isRef?{...e.ref}:{...e.files};
+ if(!isRef){f["README.md"]=`# Exercise ${e.n}: ${e.title}\n\n${e.task}\n\n## Requirements\n${e.req.map(x=>"- "+x).join("\n")}\n\n## Steps\n${e.steps.map((x,i)=>i+1+". "+x).join("\n")}\n\n## Expected result\n${e.exp}\n\n## Placing the files\nExtract this folder into your solution folder.\n`;
+  if(f["Program.cs"]){f["README.md"]+="In Visual Studio or Rider, right-click the solution, choose Add > Existing Project, and select Practice.csproj. Keep Data/ and Models/ beside it. Requires the .NET 10 SDK.\n";
+   f["Practice.csproj"]=`<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="Data/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
+`}}
+ save_(root+".zip",zip(Object.fromEntries(Object.entries(f).map(([p,t])=>[root+"/"+p,t]))))}
+
+const count=m=>E.filter(e=>e.m===m&&S.done.includes(e.n)).length;
+const bars=()=>`<div class="grid">${mods.map((m,i)=>`<a class="card" href="#path">${m}<progress max="3" value="${count(i)}" aria-label="${m} progress"></progress><small>${count(i)} of 3 completed</small></a>`).join("")}</div>`;
+const card=e=>`<a class="card" href="#ex-${e.n}"><b>${S.done.includes(e.n)?"✓ ":""}${e.n}. ${e.title}</b><br><small>${e.level}, about ${e.min} min</small></a>`;
+let F={q:"",l:"",m:""};
+function filter(){const r=E.filter(e=>e.title.toLowerCase().includes(F.q.toLowerCase())&&(!F.l||e.level===F.l)&&(F.m===""||e.m==F.m));document.getElementById("res").innerHTML=r.map(card).join("")||"No exercises match. Clear the search or filters."}
+const opts=(a,sel,all)=>`<option value="">${all}</option>`+a.map(([v,t])=>`<option value="${v}" ${String(v)===sel?"selected":""}>${t}</option>`).join("");
+
+const views={
+dashboard(){const d=S.done.length,next=E.find(e=>!S.done.includes(e.n));return`<h1>Welcome. Let's practise JSON in C#.</h1><p>${d} of 12 exercises completed (${Math.round(d/12*100)}%). Current level: <b>${d<3?"Novice":d<6?"Beginner":d<9?"Intermediate":d<12?"Advanced":"Course complete"}</b></p><progress max="12" value="${d}" aria-label="Overall progress"></progress><h2>Recommended next</h2>${next?card(next):"All done. Try extending your task manager."}<h2>Categories</h2>${bars()}<h2>Recent activity</h2><ul>${list(S.log.length?S.log:["Nothing yet. Open Exercise 1 to begin."])}</ul>`},
+exercises:()=>`<h1>Exercises</h1><p><input id="q" placeholder="Search by title" aria-label="Search by title" value="${esc(F.q).replace(/"/g,"&quot;")}"> <select id="l" aria-label="Difficulty">${opts(["Beginner","Intermediate","Advanced"].map(x=>[x,x]),F.l,"All difficulties")}</select> <select id="m" aria-label="Module">${opts(mods.map((x,i)=>[i,x]),F.m,"All modules")}</select></p><div class="grid" id="res"></div>`,
+path:()=>"<h1>Learning Path</h1>"+mods.map((m,i)=>`<h2>Module ${i+1}: ${m}</h2><progress max="3" value="${count(i)}" aria-label="${m} progress"></progress><div class="grid">${E.filter(e=>e.m===i).map(card).join("")}</div>`).join(""),
+reference:()=>`<h1>Reference</h1><h2>JSON basics</h2><pre>${hl(J({object:{key:"value"},array:[1,2],string:"text",number:3.14,boolean:true,null:null,nested:{items:[{id:1}]}}))}</pre>`+[
+["JsonSerializer.Serialize()","Object to JSON text.","string json = JsonSerializer.Serialize(student);"],
+["JsonSerializer.Deserialize<T>()","JSON text to object. The result can be null.","Student? s = JsonSerializer.Deserialize<Student>(json);"],
+["File.ReadAllText()","Reads a whole file.",'string json = File.ReadAllText("Data/student.json");'],
+["File.WriteAllText()","Creates or overwrites a file.",'File.WriteAllText("out.json", json);'],
+["JsonSerializerOptions","Settings passed to either method. Reuse one instance.","var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };"],
+["WriteIndented","Adds line breaks and indentation.","new JsonSerializerOptions { WriteIndented = true }"],
+["PropertyNamingPolicy","Changes property names, such as Name to name.","new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }"],
+["DefaultIgnoreCondition","Omits values, such as nulls. Needs using System.Text.Json.Serialization.","new JsonSerializerOptions { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull }"]
+].map(([a,b,c])=>`<h2>${esc(a)}</h2><p>${b}</p><pre>${esc(c)}</pre>`).join("")
+};
+function detail(e){const done=S.done.includes(e.n),json=Object.entries(e.files).filter(([p])=>p.endsWith(".json"));
+return`<a href="#exercises">Back to exercises</a><h1>${e.n}. ${e.title}</h1><small>${e.level}, about ${e.min} min, ${mods[e.m]}</small><h2>Learning objectives</h2><ul>${list(e.obj)}</ul><h2>Task</h2><p>${esc(e.task)}</p><h2>Requirements</h2><ul>${list(e.req)}</ul><h2>Steps</h2><ol>${list(e.steps)}</ol><h2>Expected result</h2><p>${esc(e.exp)}</p><h2>Hints</h2>${e.hints.map((h,i)=>`<details><summary>Hint ${i+1}</summary>${esc(h)}</details>`).join("")}
+${json.map(([p,t])=>`<h2>${base(p)}</h2><button data-copy="${p}">Copy code</button><button data-file="${p}">Download ${p.includes("broken")?"file":"JSON"}</button><pre>${p.includes("broken")?esc(t):hl(t)}</pre>`).join("")}
+<h2>Starter files</h2><button class="main" data-act="zip">Download Starter Files (.zip)</button>${Object.keys(e.files).filter(p=>!p.endsWith(".json")).map(p=>`<button data-file="${p}">${base(p)}</button>`).join("")}
+<details><summary>Teacher / reference material (contains answers)</summary><button data-act="ref">Download Reference (.zip)</button></details>
+<p><button class="main" data-act="done">${done?"✓ Completed (undo)":"Mark as completed"}</button></p>`}
+
+const app=document.getElementById("app");let cur;
+function render(){const h=location.hash.slice(1)||"dashboard";cur=E[+h.replace("ex-","")-1];const v=cur?"exercises":views[h]?h:"dashboard";app.innerHTML=cur?detail(cur):views[v]();document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+v));if(!cur&&v==="exercises")filter()}
+app.oninput=ev=>{if(["q","l","m"].includes(ev.target.id)){F[ev.target.id]=ev.target.value;filter()}};
+app.onclick=async ev=>{const b=ev.target.closest("button");if(!b||!cur)return;const{act,file,copy}=b.dataset;
+ if(file){save_(base(file),cur.files[file]);log("Downloaded "+base(file))}
+ if(act==="zip"||act==="ref"){pack(cur,act==="ref");log(`Downloaded ${act==="ref"?"reference":"starter"} ZIP for exercise ${cur.n}`)}
+ if(act==="done"){const had=S.done.includes(cur.n);S.done=had?S.done.filter(n=>n!==cur.n):[...S.done,cur.n];log(`${had?"Reopened":"Completed"} exercise ${cur.n}`);render()}
+ if(copy){try{await navigator.clipboard.writeText(cur.files[copy])}catch{const t=document.createElement("textarea");t.value=cur.files[copy];document.body.append(t);t.select();document.execCommand("copy");t.remove()}b.textContent="Copied"}};
+onhashchange=()=>{render();scrollTo(0,0)};render();
+</script></body></html>
